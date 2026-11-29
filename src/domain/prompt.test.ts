@@ -18,6 +18,8 @@ describe('prompts', () => {
     expect(p).toContain('全出走馬（出走取消を除く）を評価する');
     expect(p).toContain('【人気との差】');
     expect(p).toContain('乗り替わり');
+    expect(p).toContain('馬場の内外差');
+    expect(p).toContain('外国馬など過去成績に未取得が多い馬');
     expect(p).toContain('特定の1頭が4着以下になっただけで全部外れる構成にしない');
     expect(p.indexOf('精度を上げるための追加ルール')).toBeLessThan(p.indexOf('以下のJSON構造に従ってJSONのみ返す。'));
     expect(p).toContain('当たっても赤字');

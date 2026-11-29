@@ -83,7 +83,7 @@ KEIBA ORBIT の「受け取ったデータ」画面で取り込むJSONの形式�
 
 ## track_conditions[]
 
-`venue`、`status`、`source_url`、`page_race_date`（対象の開催日）、`going_as_of_jst`（馬場状態の時点）、`weather`、`turf_going`、`dirt_going`、`cushion_value`、`cushion_measured_at_jst`、`moisture_pct`（`turf`／`dirt` それぞれ `finish`・`turn4`）、`moisture_measured_at_jst`、`course`、`turf_notes`、`warning`
+`venue`、`status`、`source_url`、`page_race_date`（対象の開催日）、`going_as_of_jst`（馬場状態の時点）、`weather`、`turf_going`、`dirt_going`、`cushion_value`、`cushion_measured_at_jst`、`moisture_pct`（`turf`／`dirt` それぞれ `finish`・`turn4`）、`moisture_measured_at_jst`、`course`、`turf_notes`（芝の状態・散水・開催中の降水量など。2,000文字まで）、`warning`
 
 ## jockey_stats[]（任意）
 
