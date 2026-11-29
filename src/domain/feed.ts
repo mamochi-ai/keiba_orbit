@@ -146,7 +146,7 @@ const trackSchema = z.object({
   moisture_measured_at_jst: isoTime.nullable(),
   // e.g. 「Bコース（Aコースから3メートル外に内柵を設置）」
   course: str(120).nullable(),
-  turf_notes: str(500).nullable(),
+  turf_notes: str(2000).nullable(),
   warning: str(500).nullable(),
 });
 
