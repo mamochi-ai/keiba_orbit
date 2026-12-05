@@ -355,6 +355,13 @@ describe('received JRA data (schema 1.0)', () => {
     expect(draft.items.entries.text).toContain('騎手成績：2026年 騎乗400・1着60');
     expect(draft.items.entries.text).toContain('騎手成績：未取得'); // 架空騎手C has no record
     expect(draft.sources.some((x) => x.id === 'src-jockeys')).toBe(true);
+    // A date alone (「12月4日現在」) is accepted and shown as a date.
+    const d = structuredClone(v);
+    (d.jockey_stats as { as_of_jst: string }[])[0]!.as_of_jst = '2026-12-04';
+    const fd = parsed(d);
+    expect(fd.issues.filter((i) => i.message.includes('jockey'))).toEqual([]);
+    expect(jockeyLine(fd.jockeys[0]!)).toContain('2026/12/04時点');
+    expect(mergeJockey(fd.jockeys[0]!, { ...fd.jockeys[0]!, asOf: '2026-12-04T10:00:00+09:00', first: 1 }).first).toBe(60);
     // Without stats nothing is invented.
     expect(feedRaceToDraft(f.races[0]!, f.tracks).draft.items.entries.text).not.toContain('勝率');
 
