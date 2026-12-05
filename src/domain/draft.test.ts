@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildSnapshot, parseEntries, parseOdds, validateHome, emptyDraft } from './draft';
 import { realDraft } from '../test/fixtures';
 import { jstLocalToIso, formatJst } from './time';
+import { parseSnapshot } from './validate';
 
 describe('draft', () => {
   it('parses entries including scratched horses and rejects duplicates', () => {
@@ -33,6 +34,12 @@ describe('draft', () => {
     const a = buildSnapshot(realDraft(), now);
     expect(buildSnapshot(realDraft(), now).snapshotId).toBe(a.snapshotId);
     expect(buildSnapshot(realDraft({ budget: 20000 }), now).snapshotId).not.toBe(a.snapshotId);
+    // A draft saved with a date-only source time (before the fix) still builds a valid snapshot.
+    const old = realDraft();
+    old.sources = [...old.sources, { ...old.sources[0]!, id: 'src-jockeys', asOf: '2026-12-04' }];
+    const snap = buildSnapshot(old, now);
+    expect(snap.sources.at(-1)!.asOf).toBe('2026-12-04T00:00:00+09:00');
+    expect(parseSnapshot(JSON.parse(JSON.stringify(snap))).ok).toBe(true);
     expect(a.race.id).toBe('2026-11-01-tokyo-11r');
     expect(a.missing).toContain('過去成績');
   });
