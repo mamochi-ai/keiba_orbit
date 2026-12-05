@@ -144,6 +144,9 @@ export function validateHome(d: Draft): HomeErrors {
   return e;
 }
 
+/** Drafts saved before a date-only source time was converted still hold 2026-12-04; give it 00:00 JST. */
+const sourceTime = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T00:00:00+09:00` : v);
+
 export function buildSnapshot(d: Draft, now = Date.now()): RaceSnapshot {
   const items = Object.fromEntries(
     ITEM_KEYS.map((k) => [k, { ...d.items[k], status: itemStatus(d, k, now) }]),
@@ -166,7 +169,7 @@ export function buildSnapshot(d: Draft, now = Date.now()): RaceSnapshot {
     mode: d.mode,
     budget: d.budget,
     horses: d.horses,
-    sources: d.sources,
+    sources: d.sources.map((s) => ({ ...s, asOf: sourceTime(s.asOf) })),
     missing,
     ...(d.demoNote ? { note: d.demoNote } : {}),
     items,
