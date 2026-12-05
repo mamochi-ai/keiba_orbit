@@ -20,6 +20,10 @@ const str = (max: number) => z.string().max(max);
 const url = z.string().refine(isSafeHttpUrl, 'URLは http:// または https:// のみ使用できます').nullable();
 const isoDate = z.iso.date({ message: '日付は YYYY-MM-DD 形式で指定してください' });
 const isoTime = z.iso.datetime({ offset: true, message: '日時はタイムゾーン付きISO形式（例 2026-10-23T12:00:00+09:00）で指定してください' });
+/** A date alone (「12月4日現在」) or a full ISO time: jockey tables are published per day. */
+const isoDateOrTime = z
+  .string()
+  .refine((v) => isoTime.safeParse(v).success || isoDate.safeParse(v).success, '時点は YYYY-MM-DD（日付だけ）か、タイムゾーン付きISO日時で指定してください');
 const odds = z.number().min(1).max(99999).nullable();
 
 const opt = <T extends z.ZodType>(t: T) => t.nullable().optional();
@@ -158,7 +162,7 @@ const jockeyStatSchema = z.object({
   first: opt(z.int().min(0).max(2000)),
   second: opt(z.int().min(0).max(2000)),
   third: opt(z.int().min(0).max(2000)),
-  as_of_jst: opt(isoTime),
+  as_of_jst: opt(isoDateOrTime),
   source_url: url.optional(),
 });
 
@@ -396,13 +400,18 @@ export function jockeyKey(sample: boolean, name: string): string {
 export function jockeyLine(j: FeedJockey): string {
   const pct = (n: number | null) => (n === null || !j.rides ? '不明' : `${((n / j.rides) * 100).toFixed(1)}%`);
   const top3 = j.first !== null && j.second !== null && j.third !== null ? j.first + j.second + j.third : null;
-  return `${j.year ?? '年不明'}年 騎乗${j.rides ?? '不明'}・1着${j.first ?? '不明'}（勝率${pct(j.first)}・複勝率${pct(top3)}）${j.asOf ? `${formatJst(j.asOf)}時点` : '時点不明'}`;
+  return `${j.year ?? '年不明'}年 騎乗${j.rides ?? '不明'}・1着${j.first ?? '不明'}（勝率${pct(j.first)}・複勝率${pct(top3)}）${j.asOf ? `${asOfText(j.asOf)}時点` : '時点不明'}`;
 }
+
+const isDateOnly = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
+const asOfText = (v: string) => (isDateOnly(v) ? v.replaceAll('-', '/') : formatJst(v));
+/** A date alone counts as the end of that JST day, so a same-day timed record is not treated as newer. */
+const asOfMs = (v: string) => Date.parse(isDateOnly(v) ? `${v}T23:59:59+09:00` : v);
 
 /** Keep the newer record; when either time is unknown, take the incoming one but keep known fields. */
 export function mergeJockey(existing: FeedJockey | undefined, incoming: FeedJockey): FeedJockey {
   if (!existing) return incoming;
-  if (existing.asOf && incoming.asOf && Date.parse(incoming.asOf) < Date.parse(existing.asOf)) return existing;
+  if (existing.asOf && incoming.asOf && asOfMs(incoming.asOf) < asOfMs(existing.asOf)) return existing;
   return {
     ...incoming,
     year: incoming.year ?? existing.year,
