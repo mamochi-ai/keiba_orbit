@@ -321,6 +321,12 @@ describe('received JRA data (schema 1.0)', () => {
     expect(merged.bodyWeightAnnouncedAt).toBe('2026-11-01T14:40:00+09:00');
   });
 
+  it('accepts long turf notes (watering, rainfall during the meeting) up to 2,000 characters', () => {
+    const v = clone();
+    (v.track_conditions[0] as Record<string, unknown>).turf_notes = 'あ'.repeat(1900);
+    expect(parsed(v).tracks[0]!.turfNotes).toHaveLength(1900);
+  });
+
   it('accepts a descriptive course text (2026-10-31 evening file)', () => {
     const v = clone();
     (v.track_conditions[0] as Record<string, unknown>).course = 'Bコース（Aコースから直線部4メートル、曲線部3メートル外に内柵を設置）';
