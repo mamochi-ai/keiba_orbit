@@ -361,6 +361,8 @@ describe('received JRA data (schema 1.0)', () => {
     const fd = parsed(d);
     expect(fd.issues.filter((i) => i.message.includes('jockey'))).toEqual([]);
     expect(jockeyLine(fd.jockeys[0]!)).toContain('2026/12/04時点');
+    const dj = feedRaceToDraft(fd.races[0]!, fd.tracks, fd.jockeys).draft.sources.find((x) => x.id === 'src-jockeys');
+    expect(dj?.asOf).toBe('2026-12-04T00:00:00+09:00'); // the snapshot schema needs a full ISO time
     expect(mergeJockey(fd.jockeys[0]!, { ...fd.jockeys[0]!, asOf: '2026-12-04T10:00:00+09:00', first: 1 }).first).toBe(60);
     // Without stats nothing is invented.
     expect(feedRaceToDraft(f.races[0]!, f.tracks).draft.items.entries.text).not.toContain('勝率');

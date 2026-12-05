@@ -1,7 +1,7 @@
 // Start an analysis draft from a received race. sample data becomes a 架空デモ draft (kept out of
 // real predictions and the ledger); mock wide odds are never carried into the draft.
 import { emptyDraft, emptyItems, type Draft } from './draft';
-import { formatRange, jockeyKey, jockeyLine, matchTrack, trackSummary, type FeedJockey, type FeedRace, type FeedTrack, type PastRun } from './feed';
+import { asOfIso, formatRange, jockeyKey, jockeyLine, matchTrack, trackSummary, type FeedJockey, type FeedRace, type FeedTrack, type PastRun } from './feed';
 import type { Source } from './schema';
 import { formatJst } from './time';
 
@@ -136,7 +136,7 @@ export function feedRaceToDraft(race: FeedRace, tracks: FeedTrack[], jockeys: Fe
   const matchedJ = race.runners.map((r) => jockeyOf(r.jockey)).filter((j): j is FeedJockey => Boolean(j));
   if (matchedJ.length) {
     const first = matchedJ[0]!;
-    sources.push(src('src-jockeys', '騎手成績', '受取データ（JRA騎手データ）', first.sourceUrl, first.asOf));
+    sources.push(src('src-jockeys', '騎手成績', '受取データ（JRA騎手データ）', first.sourceUrl, asOfIso(first.asOf)));
   }
 
   const unnumbered = race.runners.filter((r) => r.horseNumber === null).length;

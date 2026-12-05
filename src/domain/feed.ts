@@ -403,6 +403,9 @@ export function jockeyLine(j: FeedJockey): string {
   return `${j.year ?? '年不明'}年 騎乗${j.rides ?? '不明'}・1着${j.first ?? '不明'}（勝率${pct(j.first)}・複勝率${pct(top3)}）${j.asOf ? `${asOfText(j.asOf)}時点` : '時点不明'}`;
 }
 
+/** A source time for the snapshot (which needs a full ISO time): a date alone becomes 00:00 JST of that day. */
+export const asOfIso = (v: string | null): string | null => (v && isDateOnly(v) ? `${v}T00:00:00+09:00` : v);
+
 const isDateOnly = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 const asOfText = (v: string) => (isDateOnly(v) ? v.replaceAll('-', '/') : formatJst(v));
 /** A date alone counts as the end of that JST day, so a same-day timed record is not treated as newer. */
