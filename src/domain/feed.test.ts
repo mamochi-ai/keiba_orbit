@@ -327,6 +327,12 @@ describe('received JRA data (schema 1.0)', () => {
     expect(parsed(v).tracks[0]!.turfNotes).toHaveLength(1900);
   });
 
+  it('accepts a track without the warning field (2026-12-06 afternoon file) as no warning', () => {
+    const v = clone();
+    delete (v.track_conditions[0] as Record<string, unknown>).warning;
+    expect(parsed(v).tracks[0]!.warning).toBeNull();
+  });
+
   it('accepts a descriptive course text (2026-10-31 evening file)', () => {
     const v = clone();
     (v.track_conditions[0] as Record<string, unknown>).course = 'Bコース（Aコースから直線部4メートル、曲線部3メートル外に内柵を設置）';
