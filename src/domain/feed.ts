@@ -119,6 +119,8 @@ const raceSchema = z.object({
   venue: z.enum(VENUES, { message: `競馬場は ${VENUES.join('・')} のいずれかです` }),
   race_number: z.int().min(1).max(12),
   name: str(80).min(1),
+  // 格付け as printed by JRA: GI / GII / GIII / J・GI / L / OP. Unknown or 条件戦 = null.
+  grade: opt(str(20)),
   start_time_jst: z.string().regex(/^\d{2}:\d{2}$/, '発走時刻は HH:MM です').nullable(),
   surface: str(10).nullable(),
   distance_m: z.int().min(800).max(5000).nullable(),
@@ -293,6 +295,19 @@ export interface FeedWide {
   latestAttempt?: { status: string; state: FeedState; isMock: boolean; checkedOn: string | null; note: string };
 }
 
+/** 「Ｇ１」「GⅡ」「G3」→ GI / GII / GIII; 「JG1」→ J・GI. Other text (L, OP…) is kept as written. */
+export function normalizeGrade(v: string | null | undefined): string | null {
+  const t = (v ?? '').normalize('NFKC').replace(/\s+/g, '').toUpperCase();
+  if (!t) return null;
+  const m = /^(J[・･.]?)?G(I{1,3}|[123])$/.exec(t);
+  if (!m) return t;
+  const level = /^\d$/.test(m[2]!) ? 'I'.repeat(Number(m[2])) : m[2]!;
+  return `${m[1] ? 'J・' : ''}G${level}`;
+}
+
+/** 重賞 = GI–GIII (平地・障害). */
+export const isGraded = (g: string | null | undefined): boolean => Boolean(g && /^(J・)?GI{1,3}$/.test(g));
+
 export interface FeedRace {
   key: string;
   sample: boolean;
@@ -301,6 +316,8 @@ export interface FeedRace {
   number: number;
   externalKey: string;
   name: string;
+  /** GI / GII / GIII / J・GI… as received (normalized); null = not given. */
+  grade?: string | null;
   startTime: string | null;
   surface: string | null;
   distanceM: number | null;
@@ -575,6 +592,7 @@ export function parseFeed(value: unknown, importedAt: string): { ok: true; feed:
       number: raw.race_number,
       externalKey: raw.race_key,
       name: raw.name,
+      grade: normalizeGrade(raw.grade),
       startTime: raw.start_time_jst,
       surface: raw.surface,
       distanceM: raw.distance_m,
@@ -720,6 +738,7 @@ export function mergeRace(existing: FeedRace | undefined, incoming: FeedRace): {
   const race: FeedRace = { ...incoming };
 
   if (existing) {
+    race.grade = incoming.grade ?? existing.grade ?? null;
     race.startTime = pickKeep(incoming.startTime, existing.startTime, '発走時刻', retained);
     race.surface = pickKeep(incoming.surface, existing.surface, '芝・ダート', retained);
     race.distanceM = pickKeep(incoming.distanceM, existing.distanceM, '距離', retained);

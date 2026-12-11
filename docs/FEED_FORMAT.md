@@ -23,6 +23,7 @@ KEIBA ORBIT の「受け取ったデータ」画面で取り込むJSONの形式�
 | `race_key` | 文字列 | 連携内の識別子（JRA公式IDではない。照合には使わない） |
 | `date` / `venue` / `race_number` | `"YYYY-MM-DD"` / 競馬場名 / 1〜12 | **照合キー** |
 | `name` | 文字列 | レース名 |
+| `grade` | 文字列 / null（省略可） | 格付け：`GI`・`GII`・`GIII`・`J・GI` など、リステッドは `L`、オープン特別は `OP`。条件戦・不明は null。`G1`・`Ｇ１`・`GⅠ` も受け付けて `GI` に揃えます。一覧と詳細にバッジで表示し、日付の見出しに重賞（GI〜GIII）を並べます |
 | `start_time_jst` | `"HH:MM"` / null | 発走時刻 |
 | `surface` / `distance_m` / `direction` | 文字列 / 整数 / 文字列（null可） | 芝・ダート、距離、回り |
 | `entries_status` | 文字列 / null | 例：取得済み、一部取得、未公開、取得失敗 |
