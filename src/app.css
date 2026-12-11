@@ -485,3 +485,12 @@ input::-webkit-date-and-time-value { min-height: 24px; line-height: 24px; }
 .race-day > summary::-webkit-details-marker { display: none; }
 .race-day > summary::after { content: '▸'; color: var(--muted); margin-left: auto; }
 .race-day[open] > summary::after { content: '▾'; }
+.badge.grade { font-weight: 700; letter-spacing: 0.04em; }
+.badge.grade-g1 { color: var(--purple); border-color: #43386b; }
+.badge.grade-g2 { color: var(--amber); border-color: #5b4a2c; }
+.badge.grade-g3 { color: var(--cyan); border-color: #24556a; }
+.saved-title .badge.grade { margin-right: 8px; vertical-align: 2px; }
+.page-title .badge.grade { margin-left: 8px; vertical-align: 4px; }
+.race-day-graded { flex-basis: 100%; display: grid; gap: 4px; font-weight: 400; font-size: 14px; }
+.race-day > summary::after { order: 2; }
+.race-day > summary .race-day-graded { order: 3; }

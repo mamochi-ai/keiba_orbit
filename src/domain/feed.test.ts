@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import sample from '../test/feed-sample.json';
 import received from '../test/feed-received-2026-10-28.json';
 import extended from '../test/feed-extended-example.json';
-import { normalizeStoredRace, unnumberedRunners } from './feed';
+import { isGraded, normalizeGrade, normalizeStoredRace, unnumberedRunners } from './feed';
 import { formatRange, jockeyLine, matchTrack, mergeJockey, mergeRace, normalizeJockeyName, parseFeed, type FeedRace } from './feed';
 import { feedRaceToDraft } from './feedDraft';
 import { applyFeed, listFeedJockeys, listFeedRaces, listFeedTracks } from '../storage/db';
@@ -325,6 +325,22 @@ describe('received JRA data (schema 1.0)', () => {
     const v = clone();
     (v.track_conditions[0] as Record<string, unknown>).turf_notes = 'あ'.repeat(1900);
     expect(parsed(v).tracks[0]!.turfNotes).toHaveLength(1900);
+  });
+
+  it('race grade: normalized (Ｇ３→GIII), kept when a later file leaves it out, unknown stays null', () => {
+    expect(['GI', 'G1', 'Ｇ１', 'GⅠ', 'g2', 'GⅢ', 'JG1', 'J・G2', 'L', 'OP', '', null].map(normalizeGrade)).toEqual(['GI', 'GI', 'GI', 'GI', 'GII', 'GIII', 'J・GI', 'J・GII', 'L', 'OP', null, null]);
+    expect(['GI', 'J・GIII', 'L', 'OP', null].map(isGraded)).toEqual([true, true, false, false, false]);
+    const f = parsed(extended);
+    const race = f.races.find((r) => r.name.startsWith('テスト記念'))!;
+    expect(race.grade).toBe('GIII');
+    expect(f.races.filter((r) => r !== race).every((r) => r.grade === null)).toBe(true);
+    expect(mergeRace(race, { ...race, grade: null }).race.grade).toBe('GIII');
+  });
+
+  it('accepts a track without the warning field (2026-12-06 afternoon file) as no warning', () => {
+    const v = clone();
+    delete (v.track_conditions[0] as Record<string, unknown>).warning;
+    expect(parsed(v).tracks[0]!.warning).toBeNull();
   });
 
   it('accepts a descriptive course text (2026-10-31 evening file)', () => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
-import { FEED_STATE_LABEL, formatRange, jockeyKey, jockeyLine, matchTrack, parseFeed, trackSummary, unnumberedRunners, type FeedJockey, type FeedRace, type FeedTrack, type FeedWide } from '../domain/feed';
+import { FEED_STATE_LABEL, formatRange, isGraded, jockeyKey, jockeyLine, matchTrack, parseFeed, trackSummary, unnumberedRunners, type FeedJockey, type FeedRace, type FeedTrack, type FeedWide } from '../domain/feed';
 import { feedRaceToDraft, pastRunLine } from '../domain/feedDraft';
 import { findJsonError } from '../domain/parse';
 import { formatDateJa, formatJst, nowIso, todayJst } from '../domain/time';
@@ -250,6 +250,7 @@ function RaceDays({ races }: { races: FeedRace[] }) {
         const list = races.filter((r) => r.date === d);
         const results = list.filter((r) => r.result).length;
         const venues = [...new Set(list.map((r) => r.venue))].join('・');
+        const graded = list.filter((r) => isGraded(r.grade));
         return (
           <details key={d} className="race-day" open={d >= today}>
             <summary>
@@ -260,6 +261,15 @@ function RaceDays({ races }: { races: FeedRace[] }) {
               <span className="hint">
                 {venues}　{list.length}レース{results ? `・結果${results}件` : ''}
               </span>
+              {graded.length > 0 && (
+                <span className="race-day-graded">
+                  {graded.map((r) => (
+                    <span key={r.key}>
+                      <GradeBadge grade={r.grade} /> {`${r.venue}${r.number}R ${r.name}`}
+                    </span>
+                  ))}
+                </span>
+              )}
             </summary>
             <RaceList races={list} />
           </details>
@@ -267,6 +277,12 @@ function RaceDays({ races }: { races: FeedRace[] }) {
       })}
     </div>
   );
+}
+
+function GradeBadge({ grade }: { grade: string | null | undefined }) {
+  if (!grade) return null;
+  const level = /GIII$/.test(grade) ? 'g3' : /GII$/.test(grade) ? 'g2' : /GI$/.test(grade) ? 'g1' : 'other';
+  return <span className={`badge grade grade-${level}`}>{grade}</span>;
 }
 
 function RaceList({ races }: { races: FeedRace[] }) {
@@ -277,6 +293,7 @@ function RaceList({ races }: { races: FeedRace[] }) {
           <div className="saved-head">
             <div>
               <p className="saved-title">
+                <GradeBadge grade={r.grade} />
                 <a href={feedHref(r.key)}>
                   {/* One text node: the link is inline-flex, which would drop the space between items. */}
                   <span>{`${r.venue}${r.number}R ${r.name}`}</span>
@@ -399,6 +416,7 @@ export function FeedRaceView({ fkey }: { fkey: string }) {
         <h1 tabIndex={-1} className="page-title">
           {race.venue}
           <span className="num">{race.number}R</span> {race.name}
+          <GradeBadge grade={race.grade} />
           {race.sample && <span className="badge warn">テストデータ</span>}
         </h1>
         <p className="race-line">
