@@ -153,7 +153,8 @@ const trackSchema = z.object({
   // e.g. 「Bコース（Aコースから3メートル外に内柵を設置）」
   course: str(120).nullable(),
   turf_notes: str(2000).nullable(),
-  warning: str(500).nullable(),
+  // Often left out when there is no warning; missing means none was given.
+  warning: opt(str(500)),
 });
 
 /** A jockey's season record (JRA 騎手リーディング). Counts only; rates are computed by the app. */
@@ -665,7 +666,7 @@ export function parseFeed(value: unknown, importedAt: string): { ok: true; feed:
     moistureMeasuredAt: t.moisture_measured_at_jst,
     course: t.course,
     turfNotes: t.turf_notes,
-    warning: t.warning,
+    warning: t.warning ?? null,
     checkedOn: f.checked_on_jst,
     importedAt,
   }));
