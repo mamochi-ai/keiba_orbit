@@ -17,6 +17,11 @@ describe('checkResponse', () => {
     expect(r.totals).toEqual({ spent: 3000, unspent: 27000, maxLoss: 3000 });
   });
 
+  it('accepts a long calculation method (formulas and inputs, 2026-12-12) up to 2,000 characters', () => {
+    expect(checkResponse(s, goodResponse(s, { calculation: { executed: true, method: 'あ'.repeat(1500) } })).ok).toBe(true);
+    expect(checkResponse(s, goodResponse(s, { calculation: { executed: true, method: 'あ'.repeat(2001) } })).ok).toBe(false);
+  });
+
   it('rejects a response for another race', () => {
     const r = checkResponse(s, goodResponse(s, { raceId: '2026-11-01-kyoto-11r' }));
     expect(r.ok).toBe(false);
