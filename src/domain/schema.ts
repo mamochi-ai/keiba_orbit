@@ -178,7 +178,8 @@ export const analysisResponseSchema = z.strictObject({
   spent: z.int().min(0),
   unspent: z.int(),
   maxLoss: z.int().min(0),
-  calculation: z.strictObject({ executed: z.boolean(), method: text(500) }),
+  // Holds the formulas and inputs the prompt asks for, which ran past 500 characters on 2026-12-12.
+  calculation: z.strictObject({ executed: z.boolean(), method: text(2000) }),
   limitations: stringList(20, 300),
   reviewTriggers: stringList(20, 300),
   sourceIds: z.array(idString).max(30),
